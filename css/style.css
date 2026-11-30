@@ -236,3 +236,23 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .note-list { grid-template-columns: 1fr; gap: 2px 0; }
   .note-list dd { margin-bottom: 10px; }
 }
+
+/* Luyện nói */
+.mode-pill { font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 99px; }
+.mode-speak { background: var(--accent-soft); color: var(--accent); }
+.mode-write { background: var(--amber-soft); color: var(--amber); }
+.qtext-block { display: grid; gap: 8px; }
+.settings-row { gap: 18px; font-size: 0.9rem; color: var(--muted); }
+.toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.toggle input { accent-color: var(--accent); }
+.speak-wrap { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.speak-wrap textarea { min-height: 120px; }
+.speak-panel { display: grid; gap: 10px; }
+.speak-panel audio { width: 100%; }
+.btn-rec { padding: 12px 22px; font-size: 1rem; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.btn-rec.is-recording { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-rec.is-recording .rec-dot { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+.label-sm { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.small { font-size: 0.85rem; display: grid; gap: 4px; }

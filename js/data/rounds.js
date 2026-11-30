@@ -14,6 +14,8 @@
  *                 why  người phỏng vấn muốn biết điều gì (tuỳ chọn)
  *                 hint gợi ý cách trả lời (tuỳ chọn)
  *                 time số giây nên trả lời (tuỳ chọn, mặc định 120)
+ *                 mode "write" nếu là bài viết; mặc định là luyện nói
+ *   mode        (tuỳ chọn) đặt "write" để cả vòng là bài viết
  *
  * Vị trí cụ thể (positions.js) có thể thêm câu hỏi hoặc ghi đè
  * thông tin của từng vòng.
@@ -62,6 +64,7 @@ window.ROUNDS = {
         q: "Viết 3 gạch đầu dòng thành tích cho công việc gần nhất của bạn.",
         why: "Tự luyện cách viết CV.",
         hint: "Ví dụ: “Giảm 30% thời gian làm báo cáo tuần bằng cách tự động hoá file Excel.”",
+        mode: "write",
         time: 180,
       },
     ],

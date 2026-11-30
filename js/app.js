@@ -67,6 +67,7 @@
       const base = ROUNDS[rid] || {};
       const extra = (pos.custom || {})[rid] || {};
       const baseQs = extra.replace ? [] : base.questions || [];
+      const rmode = extra.mode || base.mode;
       return {
         id: rid,
         name: extra.name || base.name || rid,
@@ -75,7 +76,7 @@
         description: extra.description || base.description,
         evaluates: extra.evaluates || base.evaluates || [],
         tips: (base.tips || []).concat(extra.tips || []),
-        questions: baseQs.concat(extra.questions || []),
+        questions: baseQs.concat(extra.questions || []).map((x) => (rmode && !x.mode ? { ...x, mode: rmode } : x)),
         notes: extra.notes || base.notes || [],
       };
     });
@@ -206,7 +207,7 @@
         listEl.append(
           h("li", {},
             h("details", { class: "qitem" },
-              h("summary", {}, h("span", { class: "qtext" }, item.q, item.vi ? h("span", { class: "qvi" }, item.vi) : null), ratingPill(rec)),
+              h("summary", {}, h("span", { class: "qtext" }, item.q, item.vi ? h("span", { class: "qvi" }, item.vi) : null), item.mode === "write" ? h("span", { class: "mode-pill mode-write" }, "Bài viết") : null, ratingPill(rec)),
               h("div", { class: "qbody" },
                 item.why ? h("div", {}, h("div", { class: "label" }, "Người phỏng vấn muốn biết"), h("p", {}, item.why)) : null,
                 item.hint ? h("div", {}, h("div", { class: "label" }, "Gợi ý trả lời"), h("p", {}, item.hint)) : null,
@@ -300,6 +301,10 @@
     "Liên hệ được với vị trí đang ứng tuyển",
     "Ngắn gọn, không lan man",
   ];
+  const CHECKS_SPOKEN = [
+    "Nói trôi chảy, ít ngập ngừng",
+    "Giọng rõ ràng, tốc độ vừa phải",
+  ];
   const CHECKS_STAR = [
     "Nêu rõ tình huống (S) và nhiệm vụ (T)",
     "Phần lớn thời gian nói về hành động của chính tôi (A)",
@@ -313,6 +318,7 @@
 
   function startPractice(pos, items, title) {
     if (!items.length) return;
+    items = items.map((x) => (pos.lang && !x.lang ? { ...x, lang: pos.lang } : x));
     session = { pos, items, title, i: 0, results: [] };
     practiceEl.hidden = false;
     document.body.style.overflow = "hidden";
@@ -321,6 +327,7 @@
 
   function closePractice() {
     clearInterval(timerId);
+    cleanup();
     session = null;
     practiceEl.hidden = true;
     practiceEl.replaceChildren();
@@ -328,12 +335,127 @@
     route();
   }
 
+  /* ---------- Giọng nói: đọc câu hỏi, ghi âm, chuyển lời nói thành chữ ---------- */
+  const SETTINGS_KEY = "phongphongvan.settings.v1";
+  let settings = { autoRead: true, listenOnly: false };
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch (e) { /* bỏ qua */ }
+  function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* bỏ qua */ } }
+
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canSpeak = "speechSynthesis" in window;
+  const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const langOf = (item) => item.lang || (item.vi ? "de-DE" : "vi-VN");
+  let cleanupFns = [];
+  function cleanup() { cleanupFns.forEach((f) => { try { f(); } catch (e) { /* bỏ qua */ } }); cleanupFns = []; }
+
+  function speak(text, lang) {
+    if (!canSpeak) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = lang.startsWith("de") ? 0.92 : 1;
+    const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.replace("_", "-").startsWith(lang.slice(0, 2)));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+
+  /* Khối luyện nói: ghi âm + bản ghi chữ */
+  function speakingPanel(item, answer, onTranscript) {
+    const lang = langOf(item);
+    let recorder = null, stream = null, recog = null, chunks = [], recording = false, recSeconds = 0, recTimer = null, audioUrl = null;
+    let finalText = "";
+
+    const status = h("span", { class: "rec-status muted", "aria-live": "polite" }, "");
+    const audio = h("audio", { controls: true, hidden: true, preload: "auto" });
+    const btn = h("button", { class: "btn btn-primary btn-rec", onclick: () => (recording ? stop() : start()) }, h("span", { class: "rec-dot", "aria-hidden": "true" }), "Bắt đầu nói");
+    let hasTake = false;
+    const notes = [];
+    if (!canRecord) notes.push("Trình duyệt này không cho ghi âm. Bạn vẫn có thể nói to và tự ghi ý chính vào ô bên dưới.");
+    if (!Recognition) notes.push("Trình duyệt này không chuyển lời nói thành chữ. Dùng Chrome hoặc Edge để thấy bản ghi chữ. Bạn vẫn ghi âm và nghe lại được.");
+
+    function setBtn(label, on) {
+      btn.replaceChildren(h("span", { class: "rec-dot", "aria-hidden": "true" }), label);
+      btn.classList.toggle("is-recording", on);
+    }
+
+    async function start() {
+      if (canSpeak) speechSynthesis.cancel();
+      if (hasTake) { answer.value = ""; onTranscript(); }
+      finalText = answer.value ? answer.value.trim() + " " : "";
+      if (canRecord) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (e) {
+          status.textContent = "Không mở được micro. Hãy cho phép trình duyệt dùng micro rồi thử lại.";
+          return;
+        }
+        chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+        recorder.onstop = () => {
+          if (audioUrl) URL.revokeObjectURL(audioUrl);
+          audioUrl = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
+          audio.src = audioUrl;
+          audio.hidden = false;
+        };
+        recorder.start();
+      }
+      if (Recognition) {
+        recog = new Recognition();
+        recog.lang = lang;
+        recog.continuous = true;
+        recog.interimResults = true;
+        recog.onresult = (ev) => {
+          let interim = "";
+          for (let k = ev.resultIndex; k < ev.results.length; k++) {
+            const r = ev.results[k];
+            if (r.isFinal) finalText += r[0].transcript.trim() + " ";
+            else interim += r[0].transcript;
+          }
+          answer.value = (finalText + interim).trim();
+          onTranscript();
+        };
+        recog.onend = () => { if (recording && recog) { try { recog.start(); } catch (e) { /* bỏ qua */ } } };
+        recog.onerror = (ev) => { if (ev.error === "not-allowed") status.textContent = "Trình duyệt chặn chuyển lời nói thành chữ."; };
+        try { recog.start(); } catch (e) { /* bỏ qua */ }
+      }
+      recording = true;
+      recSeconds = 0;
+      setBtn("Dừng", true);
+      status.textContent = "Đang ghi 00:00";
+      recTimer = setInterval(() => { recSeconds++; status.textContent = `Đang ghi ${fmtTime(recSeconds)}`; }, 1000);
+    }
+
+    function stop() {
+      recording = false;
+      clearInterval(recTimer);
+      if (recog) { const r = recog; recog = null; try { r.stop(); } catch (e) { /* bỏ qua */ } }
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      stream = null;
+      setBtn("Nói lại từ đầu", false);
+      status.textContent = recSeconds ? `Đã ghi ${fmtTime(recSeconds)}. Nghe lại bên dưới.` : "";
+      hasTake = true;
+    }
+
+    cleanupFns.push(() => { if (recording) stop(); if (audioUrl) URL.revokeObjectURL(audioUrl); });
+
+    return h("div", { class: "speak-panel" },
+      h("div", { class: "row" }, btn, status),
+      audio,
+      notes.length ? h("div", { class: "muted small" }, notes.map((n) => h("p", {}, n))) : null
+    );
+  }
+
   function renderQuestion() {
     clearInterval(timerId);
+    cleanup();
     const { pos, items, i } = session;
     const item = items[i];
     const limit = item.time || DEFAULT_TIME;
     const prev = getRec(pos.id, item.roundId, item.q);
+    const isWrite = item.mode === "write";
+    const lang = langOf(item);
     let elapsed = 0;
     let running = true;
     let rating = 0;
@@ -354,13 +476,25 @@
     const hasHint = item.why || item.hint;
 
     const wc = h("span", { class: "wordcount" }, "0 từ");
+    const countWords = () => { const n = answer.value.trim() ? answer.value.trim().split(/\s+/).length : 0; wc.textContent = `${n} từ`; };
     const answer = h("textarea", {
-      id: "answer", placeholder: "Viết câu trả lời, hoặc nói to rồi ghi lại các ý chính…",
-      oninput: () => { const n = answer.value.trim() ? answer.value.trim().split(/\s+/).length : 0; wc.textContent = `${n} từ`; },
+      id: "answer",
+      lang: lang.slice(0, 2),
+      placeholder: isWrite ? "Viết bài làm của bạn ở đây…" : "Lời bạn nói sẽ hiện ở đây. Bạn có thể sửa hoặc ghi thêm ý chính.",
+      oninput: countWords,
     });
 
+    /* Câu hỏi: hiện chữ hoặc chỉ nghe */
+    const qText = h("div", { class: "qtext-block", hidden: !isWrite && settings.listenOnly },
+      h("h2", { lang: lang.slice(0, 2) }, item.q),
+      item.vi ? h("p", { class: "qvi-lg" }, item.vi) : null
+    );
+    const revealBtn = h("button", { class: "btn btn-sm", hidden: isWrite || !settings.listenOnly, onclick: () => { qText.hidden = false; revealBtn.hidden = true; } }, "Hiện chữ câu hỏi");
+    const listenBtn = canSpeak ? h("button", { class: "btn btn-sm", onclick: () => speak(item.q, lang) }, "Nghe câu hỏi") : null;
+
     const isStar = item.roundId === "beh";
-    const checklist = isStar ? CHECKS_STAR : CHECKS_GENERAL;
+    let checklist = isStar ? CHECKS_STAR : CHECKS_GENERAL;
+    if (!isWrite) checklist = checklist.concat(CHECKS_SPOKEN);
     const checks = h("div", { class: "checks" },
       checklist.map((c, k) => h("label", {}, h("input", { type: "checkbox", id: `chk-${k}` }), h("span", {}, c)))
     );
@@ -378,8 +512,9 @@
     );
 
     function saveAndNext() {
+      cleanup();
       const checked = [...checks.querySelectorAll("input")].filter((x) => x.checked).length;
-      const rec = { rating, checked, of: checklist.length, seconds: elapsed, answer: answer.value.trim(), at: Date.now() };
+      const rec = { rating, checked, of: checklist.length, seconds: elapsed, answer: answer.value.trim(), mode: isWrite ? "write" : "speak", at: Date.now() };
       progress[qKey(pos.id, item.roundId, item.q)] = rec;
       saveProgress();
       session.results.push({ item, rec });
@@ -389,11 +524,26 @@
     }
 
     function skip() {
+      cleanup();
       session.results.push({ item, rec: null });
       session.i++;
       if (session.i < items.length) renderQuestion();
       else renderSummary();
     }
+
+    const settingsRow = !isWrite
+      ? h("div", { class: "row settings-row" },
+          canSpeak ? h("label", { class: "toggle" },
+            h("input", { type: "checkbox", id: "set-autoread", checked: settings.autoRead, onchange: (e) => { settings.autoRead = e.target.checked; saveSettings(); } }),
+            "Tự đọc câu hỏi") : null,
+          h("label", { class: "toggle" },
+            h("input", { type: "checkbox", id: "set-listen", checked: settings.listenOnly, onchange: (e) => {
+              settings.listenOnly = e.target.checked; saveSettings();
+              qText.hidden = settings.listenOnly; revealBtn.hidden = !settings.listenOnly;
+            } }),
+            "Chỉ nghe, ẩn chữ")
+        )
+      : null;
 
     practiceEl.replaceChildren(
       h("div", { class: "wrap practice-inner" },
@@ -405,20 +555,30 @@
           h("button", { class: "btn btn-ghost", onclick: closePractice }, "Thoát")
         ),
         h("div", { class: "qcard" },
-          h("span", { class: "eyebrow" }, item.roundName),
-          h("h2", { lang: item.vi ? "de" : null }, item.q),
-          item.vi ? h("p", { class: "qvi-lg" }, item.vi) : null,
+          h("div", { class: "row", style: "justify-content:space-between" },
+            h("span", { class: "eyebrow" }, item.roundName),
+            h("span", { class: `mode-pill ${isWrite ? "mode-write" : "mode-speak"}` }, isWrite ? "Bài viết" : "Luyện nói")
+          ),
+          qText,
+          (listenBtn || !revealBtn.hidden) ? h("div", { class: "row" }, listenBtn, revealBtn) : null,
           h("div", { class: "timer-row" },
-            h("div", { class: "row" }, timerEl, h("span", { class: "muted" }, `nên trả lời trong ${fmtTime(limit)}`)),
+            h("div", { class: "row" }, timerEl, h("span", { class: "muted" }, `nên ${isWrite ? "làm" : "trả lời"} trong ${fmtTime(limit)}`)),
             h("div", { class: "row" },
               pauseBtn,
               hasHint ? h("button", { class: "btn btn-sm", onclick: (e) => { hintBox.hidden = !hintBox.hidden; e.currentTarget.textContent = hintBox.hidden ? "Xem gợi ý" : "Ẩn gợi ý"; } }, "Xem gợi ý") : null
             )
           ),
           hasHint ? hintBox : null,
-          prev ? h("p", { class: "muted" }, `Lần trước bạn tự chấm ${prev.rating}/5 (${fmtDate(prev.at)}).`) : null
+          prev ? h("p", { class: "muted" }, `Lần trước bạn tự chấm ${prev.rating}/5 (${fmtDate(prev.at)}).`) : null,
+          settingsRow
         ),
-        h("div", { style: "display:grid;gap:6px" }, answer, wc),
+        isWrite
+          ? h("div", { style: "display:grid;gap:6px" }, answer, wc)
+          : h("div", { class: "speak-wrap" },
+              h("h3", {}, "Trả lời bằng lời nói"),
+              speakingPanel(item, answer, countWords),
+              h("label", { class: "label-sm", for: "answer" }, "Bản ghi chữ"),
+              answer, wc),
         h("div", { class: "selfcheck" },
           h("h3", {}, isStar ? "Tự kiểm tra theo STAR" : "Tự kiểm tra câu trả lời"),
           checks,
@@ -429,11 +589,14 @@
       )
     );
     practiceEl.scrollTop = 0;
-    answer.focus({ preventScroll: true });
+    if (isWrite) answer.focus({ preventScroll: true });
+    else if (settings.autoRead && canSpeak) setTimeout(() => speak(item.q, lang), 300);
+    cleanupFns.push(() => { if (canSpeak) speechSynthesis.cancel(); });
   }
 
   function renderSummary() {
     clearInterval(timerId);
+    cleanup();
     const done = session.results.filter((r) => r.rec);
     const avg = done.length ? done.reduce((a, r) => a + r.rec.rating, 0) / done.length : 0;
     const weak = done.filter((r) => r.rec.rating < 4).map((r) => ({ ...r.item }));

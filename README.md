@@ -9,7 +9,9 @@ Trang web tĩnh (HTML, CSS, JavaScript thuần), không cần server hay cơ s�
 - Chọn vị trí, xem toàn bộ quy trình tuyển dụng theo thứ tự các vòng.
 - Mỗi vòng có: ai phỏng vấn, thời lượng, họ đánh giá gì, mẹo chuẩn bị, danh sách câu hỏi kèm "người phỏng vấn muốn biết" và gợi ý trả lời.
 - Luyện từng câu, luyện cả vòng, hoặc **phỏng vấn thử trọn quy trình** (câu hỏi ngẫu nhiên từ mọi vòng).
-- Đồng hồ đếm giờ, khung viết câu trả lời, checklist tự kiểm tra (STAR cho vòng hành vi), tự chấm 1–5 điểm.
+- **Luyện nói** cho phần phỏng vấn và tình huống: nghe câu hỏi bằng giọng đọc (theo ngôn ngữ của vị trí), ghi âm câu trả lời và nghe lại, tự chuyển lời nói thành chữ (Chrome, Edge). Chế độ *chỉ nghe, ẩn chữ* để giống phỏng vấn thật.
+- Phần bắt buộc viết (bài tính hồ sơ, Postkorb, bài code…) đánh dấu `mode: "write"` và dùng khung viết.
+- Đồng hồ đếm giờ, checklist tự kiểm tra (STAR cho vòng hành vi), tự chấm 1–5 điểm.
 - Tổng kết sau mỗi buổi, luyện lại các câu dưới 4 điểm.
 - Trang Tiến độ: lịch sử các câu đã luyện và điểm.
 

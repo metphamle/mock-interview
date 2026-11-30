@@ -9,6 +9,8 @@
  *   name      tên vị trí
  *   level     cấp bậc (tuỳ chọn), ví dụ "Fresher – Senior"
  *   summary   mô tả ngắn
+ *   lang      (tuỳ chọn) ngôn ngữ phỏng vấn, ví dụ "de-DE", "en-US", "vi-VN".
+ *             Dùng cho giọng đọc câu hỏi và chuyển lời nói thành chữ.
  *   rounds    (tuỳ chọn) thứ tự các vòng, mặc định dùng DEFAULT_ROUND_ORDER
  *   custom    (tuỳ chọn) bổ sung cho từng vòng:
  *               { <idVòng>: { description, duration, who, evaluates, tips, questions, replace } }
@@ -27,9 +29,9 @@ window.POSITIONS = [
       test: {
         description: "Bài code online 60–90 phút (thuật toán, cấu trúc dữ liệu) hoặc bài tập về nhà 2–5 ngày (xây một tính năng nhỏ).",
         questions: [
-          { q: "Viết hàm kiểm tra một chuỗi có phải palindrome không, bỏ qua dấu cách và chữ hoa/thường. Giải thích độ phức tạp.", hint: "Dùng hai con trỏ từ hai đầu: O(n) thời gian, O(1) bộ nhớ.", time: 300 },
-          { q: "Tìm hai số trong mảng có tổng bằng target. Trình bày cách làm O(n).", hint: "Duyệt một lần, dùng hash map lưu số đã gặp và vị trí của nó.", time: 300 },
-          { q: "Thiết kế REST API cho ứng dụng quản lý công việc: liệt kê endpoint, method và mã lỗi.", hint: "GET/POST /tasks, GET/PATCH/DELETE /tasks/{id}; 200, 201, 400, 404, 409; phân trang, xác thực.", time: 300 },
+          { q: "Viết hàm kiểm tra một chuỗi có phải palindrome không, bỏ qua dấu cách và chữ hoa/thường. Giải thích độ phức tạp.", mode: "write", hint: "Dùng hai con trỏ từ hai đầu: O(n) thời gian, O(1) bộ nhớ.", time: 300 },
+          { q: "Tìm hai số trong mảng có tổng bằng target. Trình bày cách làm O(n).", mode: "write", hint: "Duyệt một lần, dùng hash map lưu số đã gặp và vị trí của nó.", time: 300 },
+          { q: "Thiết kế REST API cho ứng dụng quản lý công việc: liệt kê endpoint, method và mã lỗi.", mode: "write", hint: "GET/POST /tasks, GET/PATCH/DELETE /tasks/{id}; 200, 201, 400, 404, 409; phân trang, xác thực.", time: 300 },
           { q: "Với bài tập về nhà, bạn tổ chức code và viết test như thế nào?", hint: "Cấu trúc thư mục rõ ràng, README cách chạy, unit test cho logic chính, ghi chú các giả định và đánh đổi." },
         ],
       },
@@ -61,7 +63,7 @@ window.POSITIONS = [
         questions: [
           { q: "Lên kế hoạch ra mắt một sản phẩm trà sữa mới với ngân sách 100 triệu đồng trong 1 tháng.", hint: "Mục tiêu → khách hàng mục tiêu → thông điệp → kênh và phân bổ ngân sách → lịch triển khai → chỉ số đo lường.", time: 300 },
           { q: "Chiến dịch quảng cáo Facebook có CPA tăng gấp đôi so với tuần trước. Bạn xử lý thế nào?", hint: "Kiểm tra tần suất hiển thị, mẫu quảng cáo đã cũ, tệp đối tượng, trang đích, mùa vụ, đối thủ." },
-          { q: "Viết 3 tiêu đề quảng cáo cho một khóa học tiếng Anh online." },
+          { q: "Viết 3 tiêu đề quảng cáo cho một khóa học tiếng Anh online.", mode: "write" },
         ],
       },
       tech: {

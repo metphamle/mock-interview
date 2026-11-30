@@ -12,6 +12,7 @@ window.POSITIONS.unshift({
   id: "jobcenter-leistungsgewaehrung",
   name: "Sachbearbeiter:in Leistungsgewährung",
   level: "Jobcenter team.arbeit.hamburg · EGr. 9b TV-L",
+  lang: "de-DE", // ngôn ngữ phỏng vấn: dùng cho giọng đọc câu hỏi và nhận dạng lời nói
   summary:
     "Xét duyệt hồ sơ trợ cấp theo SGB II, ra quyết định, tư vấn khách hàng. Auswahltag ngày 07.12.2026, 08:00–16:30 tại Hammerbrookstraße 75, Hamburg.",
   rounds: ["ve-ban", "vorstellung", "fall", "rollenspiel", "gruppe", "interview", "sgb", "offer"],
@@ -67,6 +68,7 @@ window.POSITIONS.unshift({
     /* ---------------------------------------------------------- */
     fall: {
       name: "Bài tập thực hành: xử lý hồ sơ SGB II",
+      mode: "write", // phần này làm bài viết
       who: "Chuyên viên và trưởng nhóm Leistungsgewährung",
       duration: "Thường 30–60 phút, làm cá nhân",
       description:
