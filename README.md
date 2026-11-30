@@ -61,6 +61,10 @@ notes: [{ title: "Tên nhóm", items: [{ t: "§ 7 SGB II", de: "Leistungsberecht
 
 **GitHub Pages:** vào *Settings → Pages*, chọn nhánh `main`, thư mục `/ (root)`. Lưu ý: tài khoản GitHub miễn phí chỉ bật được Pages cho repo công khai.
 
+## Bản một file
+
+`python3 tools/build-single.py` gộp toàn bộ thành `dist/phong-phong-van.html`, mở được bằng trình duyệt mà không cần thư mục nào khác.
+
 ## Cấu trúc
 
 ```

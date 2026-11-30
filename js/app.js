@@ -120,7 +120,7 @@
         const s = posStats(p);
         const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
         grid.append(
-          h("a", { class: "pos-card", href: `#/p/${p.id}` },
+          h("a", { class: "pos-card", href: `#vt--${p.id}` },
             h("h3", {}, p.name),
             p.summary ? h("p", { class: "muted" }, p.summary) : null,
             h("div", { class: "meta" }, h("span", {}, p.level || ""), h("span", {}, `${s.done}/${s.total} câu đã luyện`)),
@@ -158,7 +158,7 @@
           h("button", {
             class: `step${s.total && s.done === s.total ? " done" : ""}`,
             "aria-current": r.id === current.id ? "step" : null,
-            onclick: () => { location.hash = `#/p/${pos.id}/${r.id}`; },
+            onclick: () => { location.hash = `#vt--${pos.id}--${r.id}`; },
           },
             h("span", { class: "dot-line" }, h("span", { class: "dot" }, i + 1), h("span", { class: "line" })),
             h("span", { class: "label" }, r.name),
@@ -172,7 +172,7 @@
 
     app.replaceChildren(
       h("section", { class: "pos-head" },
-        h("a", { class: "crumb", href: "#/" }, "← Tất cả vị trí"),
+        h("a", { class: "crumb", href: "#vi-tri" }, "← Tất cả vị trí"),
         h("h1", {}, pos.name),
         pos.summary ? h("p", { class: "lede" }, pos.summary) : null,
         h("div", { class: "row" },
@@ -505,7 +505,7 @@
               h("thead", {}, h("tr", {}, ["Câu hỏi", "Vị trí", "Vòng", "Điểm", "Ngày"].map((t) => h("th", {}, t)))),
               h("tbody", {}, rows.map((r) =>
                 h("tr", {},
-                  h("td", {}, h("a", { href: `#/p/${r.pos.id}/${r.roundId}` }, r.q)),
+                  h("td", {}, h("a", { href: `#vt--${r.pos.id}--${r.roundId}` }, r.q)),
                   h("td", {}, r.pos.name),
                   h("td", {}, r.round ? r.round.name : r.roundId),
                   h("td", { class: "num" }, ratingPill(r.rec)),
@@ -514,23 +514,23 @@
               ))
             )
           )
-        : h("div", {}, h("a", { class: "btn btn-primary", href: "#/" }, "Chọn vị trí")),
+        : h("div", {}, h("a", { class: "btn btn-primary", href: "#vi-tri" }, "Chọn vị trí")),
       rows.length ? h("div", { style: "display:grid;gap:10px" }, h("div", {}, h("button", { class: "btn btn-sm", onclick: () => { confirmBox.hidden = false; } }, "Xoá tiến độ")), confirmBox) : null
     );
   }
 
   function renderNotFound() {
-    app.replaceChildren(h("div", { class: "empty" }, h("h3", {}, "Không tìm thấy trang"), h("a", { href: "#/" }, "Về danh sách vị trí")));
+    app.replaceChildren(h("div", { class: "empty" }, h("h3", {}, "Không tìm thấy trang"), h("a", { href: "#vi-tri" }, "Về danh sách vị trí")));
   }
 
   /* ---------- Điều hướng ---------- */
   function route() {
     if (session) return;
-    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    const parts = location.hash.replace(/^#/, "").split("--").filter(Boolean);
     document.querySelectorAll(".topnav a").forEach((a) => a.removeAttribute("aria-current"));
-    if (parts[0] === "p") { qFilter = "all"; renderPosition(parts[1], parts[2]); }
-    else if (parts[0] === "tien-do") { document.querySelector('.topnav a[href="#/tien-do"]').setAttribute("aria-current", "page"); renderProgress(); }
-    else { document.querySelector('.topnav a[href="#/"]').setAttribute("aria-current", "page"); renderHome(); }
+    if (parts[0] === "vt") { qFilter = "all"; renderPosition(parts[1], parts[2]); }
+    else if (parts[0] === "tien-do") { document.querySelector('.topnav a[href="#tien-do"]').setAttribute("aria-current", "page"); renderProgress(); }
+    else { document.querySelector('.topnav a[href="#vi-tri"]').setAttribute("aria-current", "page"); renderHome(); }
     window.scrollTo(0, 0);
   }
 
