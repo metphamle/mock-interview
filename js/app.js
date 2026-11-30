@@ -24,7 +24,7 @@
       else if (k === "html") el.innerHTML = v;
       else el.setAttribute(k, v === true ? "" : v);
     }
-    for (const c of children.flat()) {
+    for (const c of children.flat(Infinity)) {
       if (c == null || c === false) continue;
       el.append(c instanceof Node ? c : document.createTextNode(String(c)));
     }
@@ -54,8 +54,15 @@
   /* ---------- Ghép dữ liệu vị trí + vòng ---------- */
   function getPosition(id) { return POSITIONS.find((p) => p.id === id); }
 
+  const PERSONAL = window.PERSONAL_ROUND;
+  if (PERSONAL && PERSONAL.id && !ROUNDS[PERSONAL.id]) ROUNDS[PERSONAL.id] = PERSONAL;
+
   function roundsFor(pos) {
-    const order = pos.rounds || DEFAULT_ORDER;
+    let order = (pos.rounds || DEFAULT_ORDER).slice();
+    if (PERSONAL && PERSONAL.id && !order.includes(PERSONAL.id)) {
+      const at = order.indexOf(PERSONAL.after);
+      order.splice(at >= 0 ? at + 1 : 0, 0, PERSONAL.id);
+    }
     return order.map((rid) => {
       const base = ROUNDS[rid] || {};
       const extra = (pos.custom || {})[rid] || {};
@@ -69,6 +76,7 @@
         evaluates: extra.evaluates || base.evaluates || [],
         tips: (base.tips || []).concat(extra.tips || []),
         questions: baseQs.concat(extra.questions || []),
+        notes: extra.notes || base.notes || [],
       };
     });
   }
@@ -198,7 +206,7 @@
         listEl.append(
           h("li", {},
             h("details", { class: "qitem" },
-              h("summary", {}, h("span", { class: "qtext" }, item.q), ratingPill(rec)),
+              h("summary", {}, h("span", { class: "qtext" }, item.q, item.vi ? h("span", { class: "qvi" }, item.vi) : null), ratingPill(rec)),
               h("div", { class: "qbody" },
                 item.why ? h("div", {}, h("div", { class: "label" }, "Người phỏng vấn muốn biết"), h("p", {}, item.why)) : null,
                 item.hint ? h("div", {}, h("div", { class: "label" }, "Gợi ý trả lời"), h("p", {}, item.hint)) : null,
@@ -241,6 +249,8 @@
           h("button", { class: "btn btn-primary", disabled: !roundQs.length, onclick: () => startPractice(pos, shuffle(roundQs).slice(0, 10), round.name) }, "Luyện vòng này"),
           h("span", { class: "muted" }, s.total ? `Đã luyện ${s.done}/${s.total} câu${s.done ? `, điểm trung bình ${s.avg.toFixed(1)}/5` : ""}` : "")
         ),
+        round.notes.length ? renderNotes(round.notes) : null,
+        round.questions.length ? h("h3", {}, "Câu hỏi luyện tập") : null,
         round.questions.length ? filters : null,
         listEl
       ),
@@ -255,9 +265,25 @@
     );
   }
 
+  function renderNotes(notes) {
+    return h("div", { class: "notes" },
+      notes.map((sec) =>
+        h("details", { class: "note-sec" },
+          h("summary", {}, h("span", {}, sec.title), h("span", { class: "muted" }, `${sec.items.length} mục`)),
+          h("dl", { class: "note-list" },
+            sec.items.map((it) => [
+              h("dt", {}, it.t),
+              h("dd", {}, it.de ? h("span", { class: "note-de", lang: "de" }, it.de) : null, it.vi ? h("span", {}, it.vi) : null),
+            ])
+          )
+        )
+      )
+    );
+  }
+
   /* Lấy ngẫu nhiên câu hỏi từ từng vòng để mô phỏng cả quy trình */
   function buildMockInterview(pos, rounds) {
-    const perRound = { cv: 1, hr: 2, test: 1, tech: 3, beh: 2, final: 1, offer: 1 };
+    const perRound = { cv: 1, hr: 2, test: 1, tech: 3, beh: 2, final: 1, offer: 1, "ve-ban": 2, vorstellung: 1, fall: 1, rollenspiel: 2, gruppe: 1, interview: 4, sgb: 3 };
     const out = [];
     for (const r of rounds) {
       const n = perRound[r.id] != null ? perRound[r.id] : 2;
@@ -380,7 +406,8 @@
         ),
         h("div", { class: "qcard" },
           h("span", { class: "eyebrow" }, item.roundName),
-          h("h2", {}, item.q),
+          h("h2", { lang: item.vi ? "de" : null }, item.q),
+          item.vi ? h("p", { class: "qvi-lg" }, item.vi) : null,
           h("div", { class: "timer-row" },
             h("div", { class: "row" }, timerEl, h("span", { class: "muted" }, `nên trả lời trong ${fmtTime(limit)}`)),
             h("div", { class: "row" },

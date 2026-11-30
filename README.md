@@ -31,6 +31,8 @@ Toàn bộ dữ liệu nằm trong 2 file:
 | --- | --- |
 | `js/data/rounds.js` | Các vòng tuyển dụng dùng chung và câu hỏi chung (HR, hành vi, vòng cuối, đàm phán lương…) |
 | `js/data/positions.js` | Danh sách vị trí. Mỗi vị trí thêm câu hỏi riêng cho vòng bài test, vòng chuyên môn hoặc bất kỳ vòng nào |
+| `js/data/jobcenter-hamburg.js` | Vị trí Sachbearbeiter:in Leistungsgewährung (Jobcenter team.arbeit.hamburg): các phần của Auswahltag và kiến thức SGB |
+| `js/data/personal.js` | Câu hỏi cá nhân dựa trên CV, tự động thêm vào mọi vị trí. **Chứa thông tin cá nhân**: giữ repo riêng tư hoặc xoá file này trước khi công khai |
 
 Ba vị trí có sẵn (Lập trình viên, Digital Marketing, Nhân viên kinh doanh) là **ví dụ**. Cuối file `positions.js` có mẫu để sao chép khi thêm vị trí mới.
 
@@ -40,7 +42,13 @@ Mỗi câu hỏi có dạng:
 { q: "Câu hỏi", why: "Người phỏng vấn muốn biết gì", hint: "Gợi ý trả lời", time: 120 }
 ```
 
-Chỉ `q` là bắt buộc. `time` là số giây nên trả lời (mặc định 120).
+Chỉ `q` là bắt buộc. `time` là số giây nên trả lời (mặc định 120). Thêm `vi: "bản dịch"` khi câu hỏi viết bằng ngoại ngữ.
+
+Một vòng cũng có thể có `notes` (ghi chú kiến thức, hiển thị phía trên câu hỏi):
+
+```js
+notes: [{ title: "Tên nhóm", items: [{ t: "§ 7 SGB II", de: "Leistungsberechtigte", vi: "Giải thích" }] }]
+```
 
 ## Đưa lên mạng
 

@@ -216,3 +216,22 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Câu hỏi song ngữ */
+.qvi { display: block; color: var(--muted); font-weight: 400; font-size: 0.9rem; margin-top: 2px; }
+.qvi-lg { color: var(--muted); }
+
+/* Ghi chú kiến thức */
+.notes { display: grid; gap: 8px; }
+.note-sec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.note-sec > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-display); font-weight: 600; }
+.note-sec > summary::-webkit-details-marker { display: none; }
+.note-sec[open] > summary { border-bottom: 1px solid var(--line); }
+.note-list { margin: 0; padding: 6px 16px 14px; display: grid; grid-template-columns: minmax(90px, 160px) minmax(0, 1fr); gap: 10px 16px; }
+.note-list dt { font: 600 0.85rem var(--font-mono); color: var(--accent); padding-top: 2px; }
+.note-list dd { margin: 0; display: grid; gap: 2px; }
+.note-de { font-weight: 500; }
+@media (max-width: 560px) {
+  .note-list { grid-template-columns: 1fr; gap: 2px 0; }
+  .note-list dd { margin-bottom: 10px; }
+}
