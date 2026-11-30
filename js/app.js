@@ -54,6 +54,7 @@
   /* ---------- Ghép dữ liệu vị trí + vòng ---------- */
   function getPosition(id) { return POSITIONS.find((p) => p.id === id); }
 
+  const SAMPLES = window.SAMPLES || {};
   const PERSONAL = window.PERSONAL_ROUND;
   if (PERSONAL && PERSONAL.id && !ROUNDS[PERSONAL.id]) ROUNDS[PERSONAL.id] = PERSONAL;
 
@@ -76,7 +77,11 @@
         description: extra.description || base.description,
         evaluates: extra.evaluates || base.evaluates || [],
         tips: (base.tips || []).concat(extra.tips || []),
-        questions: baseQs.concat(extra.questions || []).map((x) => (rmode && !x.mode ? { ...x, mode: rmode } : x)),
+        questions: baseQs.concat(extra.questions || []).map((x) => {
+          const y = rmode && !x.mode ? { ...x, mode: rmode } : { ...x };
+          if (!y.sample && SAMPLES[y.q]) y.sample = SAMPLES[y.q];
+          return y;
+        }),
         notes: extra.notes || base.notes || [],
       };
     });
@@ -163,7 +168,7 @@
           },
             h("span", { class: "dot-line" }, h("span", { class: "dot" }, i + 1), h("span", { class: "line" })),
             h("span", { class: "label" }, r.name),
-            h("span", { class: "count" }, s.total ? `${s.done}/${s.total} câu` : "Chưa có câu hỏi")
+            h("span", { class: "count" }, s.total ? `${s.done}/${s.total} câu` : r.notes.length ? `${r.notes.length} nhóm ghi chú` : "Chưa có câu hỏi")
           )
         );
       })
@@ -211,6 +216,7 @@
               h("div", { class: "qbody" },
                 item.why ? h("div", {}, h("div", { class: "label" }, "Người phỏng vấn muốn biết"), h("p", {}, item.why)) : null,
                 item.hint ? h("div", {}, h("div", { class: "label" }, "Gợi ý trả lời"), h("p", {}, item.hint)) : null,
+                item.sample ? sampleBlock(item, pos) : null,
                 rec && rec.answer ? h("div", {}, h("div", { class: "label" }, `Câu trả lời lần trước (${fmtDate(rec.at)})`), h("p", { style: "white-space:pre-wrap" }, rec.answer)) : null,
                 h("div", { class: "row" },
                   h("button", { class: "btn btn-sm btn-primary", onclick: () => startPractice(pos, [{ roundId: round.id, roundName: round.name, ...item }], round.name) }, "Luyện câu này")
@@ -246,14 +252,14 @@
           h("h2", {}, round.name),
           round.description ? h("p", { class: "lede" }, round.description) : null
         ),
-        h("div", { class: "row" },
+        !roundQs.length && round.notes.length ? null : h("div", { class: "row" },
           h("button", { class: "btn btn-primary", disabled: !roundQs.length, onclick: () => startPractice(pos, shuffle(roundQs).slice(0, 10), round.name) }, "Luyện vòng này"),
           h("span", { class: "muted" }, s.total ? `Đã luyện ${s.done}/${s.total} câu${s.done ? `, điểm trung bình ${s.avg.toFixed(1)}/5` : ""}` : "")
         ),
         round.notes.length ? renderNotes(round.notes) : null,
         round.questions.length ? h("h3", {}, "Câu hỏi luyện tập") : null,
         round.questions.length ? filters : null,
-        listEl
+        round.questions.length || !round.notes.length ? listEl : null
       ),
       h("aside", { class: "round-side" },
         h("dl", { class: "facts" },
@@ -263,6 +269,18 @@
         round.evaluates.length ? h("div", {}, h("h3", {}, "Họ đánh giá"), h("ul", { class: "list" }, round.evaluates.map((t) => h("li", {}, t)))) : null,
         round.tips.length ? h("div", {}, h("h3", {}, "Mẹo chuẩn bị"), h("ul", { class: "list" }, round.tips.map((t) => h("li", {}, t)))) : null
       )
+    );
+  }
+
+  function sampleBlock(item, pos) {
+    const lang = item.lang || pos.lang || (item.vi ? "de-DE" : "vi-VN");
+    return h("div", { class: "sample" },
+      h("div", { class: "row", style: "justify-content:space-between" },
+        h("div", { class: "label" }, "Câu trả lời mẫu (văn nói)"),
+        canSpeak ? h("button", { class: "btn btn-sm", onclick: () => speak(item.sample, lang) }, "Nghe câu mẫu") : null
+      ),
+      h("p", { lang: lang.slice(0, 2) }, item.sample),
+      /\[/.test(item.sample) ? h("p", { class: "muted small" }, "Phần trong [ ] là chỗ bạn thay bằng thông tin thật của mình.") : null
     );
   }
 
@@ -284,7 +302,7 @@
 
   /* Lấy ngẫu nhiên câu hỏi từ từng vòng để mô phỏng cả quy trình */
   function buildMockInterview(pos, rounds) {
-    const perRound = { cv: 1, hr: 2, test: 1, tech: 3, beh: 2, final: 1, offer: 1, "ve-ban": 2, vorstellung: 1, fall: 1, rollenspiel: 2, gruppe: 1, interview: 4, sgb: 3 };
+    const perRound = { cv: 1, hr: 2, test: 1, tech: 3, beh: 2, final: 1, offer: 1, "ve-ban": 2, vorstellung: 1, fall: 1, rollenspiel: 2, gruppe: 1, interview: 3, klassisch: 3, sgb: 2, jd: 0 };
     const out = [];
     for (const r of rounds) {
       const n = perRound[r.id] != null ? perRound[r.id] : 2;
@@ -474,6 +492,7 @@
       item.hint ? h("p", {}, h("strong", {}, "Gợi ý: "), item.hint) : null
     );
     const hasHint = item.why || item.hint;
+    const sampleBox = item.sample ? h("div", { hidden: true }, sampleBlock(item, pos)) : null;
 
     const wc = h("span", { class: "wordcount" }, "0 từ");
     const countWords = () => { const n = answer.value.trim() ? answer.value.trim().split(/\s+/).length : 0; wc.textContent = `${n} từ`; };
@@ -565,10 +584,12 @@
             h("div", { class: "row" }, timerEl, h("span", { class: "muted" }, `nên ${isWrite ? "làm" : "trả lời"} trong ${fmtTime(limit)}`)),
             h("div", { class: "row" },
               pauseBtn,
-              hasHint ? h("button", { class: "btn btn-sm", onclick: (e) => { hintBox.hidden = !hintBox.hidden; e.currentTarget.textContent = hintBox.hidden ? "Xem gợi ý" : "Ẩn gợi ý"; } }, "Xem gợi ý") : null
+              hasHint ? h("button", { class: "btn btn-sm", onclick: (e) => { hintBox.hidden = !hintBox.hidden; e.currentTarget.textContent = hintBox.hidden ? "Xem gợi ý" : "Ẩn gợi ý"; } }, "Xem gợi ý") : null,
+              sampleBox ? h("button", { class: "btn btn-sm", onclick: (e) => { sampleBox.hidden = !sampleBox.hidden; e.currentTarget.textContent = sampleBox.hidden ? "Xem câu mẫu" : "Ẩn câu mẫu"; } }, "Xem câu mẫu") : null
             )
           ),
           hasHint ? hintBox : null,
+          sampleBox,
           prev ? h("p", { class: "muted" }, `Lần trước bạn tự chấm ${prev.rating}/5 (${fmtDate(prev.at)}).`) : null,
           settingsRow
         ),

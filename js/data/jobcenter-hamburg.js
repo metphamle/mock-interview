@@ -15,8 +15,91 @@ window.POSITIONS.unshift({
   lang: "de-DE", // ngôn ngữ phỏng vấn: dùng cho giọng đọc câu hỏi và nhận dạng lời nói
   summary:
     "Xét duyệt hồ sơ trợ cấp theo SGB II, ra quyết định, tư vấn khách hàng. Auswahltag ngày 07.12.2026, 08:00–16:30 tại Hammerbrookstraße 75, Hamburg.",
-  rounds: ["ve-ban", "vorstellung", "fall", "rollenspiel", "gruppe", "interview", "sgb", "offer"],
+  rounds: ["jd", "ve-ban", "vorstellung", "fall", "rollenspiel", "gruppe", "interview", "klassisch", "sgb", "offer"],
   custom: {
+    /* ---------------------------------------------------------- */
+    jd: {
+      name: "Lưu ý về JD",
+      who: "Tự đọc trước ngày tuyển chọn",
+      duration: "Đọc 15 phút",
+      description:
+        "Phân tích tin tuyển dụng: họ yêu cầu gì, bạn đáp ứng thế nào, mỗi nhiệm vụ dùng luật nào, và những giấy tờ cần chuẩn bị. Dùng các từ khoá ở đây khi trả lời phỏng vấn.",
+      evaluates: [],
+      tips: [
+        "Bằng Luật của bạn đáp ứng đúng yêu cầu bắt buộc. Nói rõ điều này khi giới thiệu.",
+        "Điểm cần bù: chưa có kinh nghiệm ở cơ quan nhà nước. Hãy chuẩn bị câu trả lời cho điểm này (xem phần Câu hỏi kinh điển).",
+        "Giấy xác nhận công việc (Arbeitszeugnis) từ Phoenix được cấp khoảng 11/2023, nên giờ đã gần quá 3 năm. Hãy xin giấy xác nhận tạm thời (Zwischenzeugnis) ở Comebuy.",
+      ],
+      replace: true,
+      notes: [
+        {
+          title: "Yêu cầu bắt buộc và hồ sơ của bạn",
+          items: [
+            { t: "Bằng cấp", de: "Hochschulabschluss (Bachelor) in einer rechts-, wirtschafts- oder verwaltungswissenschaftlichen Fachrichtung", vi: "Đạt: LL.B., Leibniz Universität Hannover (07/2025). Mang theo bằng và bảng điểm." },
+            { t: "Hướng khác", de: "Ausbildung + 3 Jahre Berufserfahrung / Beamtenlaufbahn", vi: "Không áp dụng với bạn. Bạn sẽ là nhân viên hợp đồng theo TV-L (Tarifbeschäftigte), không phải công chức (Beamtin)." },
+          ],
+        },
+        {
+          title: "Điểm cộng (Vorteilhaft) và bằng chứng của bạn",
+          items: [
+            { t: "Làm việc độc lập", de: "selbstständige Arbeitsweise", vi: "Gần 3 năm làm từ xa cho Phoenix, tự tổ chức công việc trong khi vẫn đi học." },
+            { t: "Giao tiếp, cởi mở", de: "Kommunikationsstärke, Aufgeschlossenheit gegenüber anderen Menschen", vi: "Quản lý đội ngũ ở Comebuy, tiếp khách hằng ngày, năm Erasmus ở Hungary, 3 ngôn ngữ." },
+            { t: "Trách nhiệm, phục vụ", de: "Verantwortungsbewusstsein, Servicementalität", vi: "Chịu trách nhiệm cả cửa hàng: nhân sự, xếp ca, hành chính. Vượt chỉ tiêu 4 quý liên tiếp ở Phoenix." },
+            { t: "Thích văn bản luật", de: "Freude am Umgang mit Gesetzestexten (SGB II)", vi: "Học Luật, và đã tự tìm hiểu cải cách SGB II 2026. Nhắc điều này để chứng minh." },
+            { t: "Tin học văn phòng", de: "sicherer Umgang mit PC und MS Office (Word, Excel, Outlook)", vi: "Báo cáo KPI bằng Excel, thuyết trình bằng PowerPoint ở Phoenix." },
+            { t: "Tiếng Đức", de: "gute Deutschkenntnisse in Wort und Schrift", vi: "Học đại học bằng tiếng Đức. Ngày tuyển chọn có thể có bài viết, hãy luyện viết nhanh và chính xác." },
+          ],
+        },
+        {
+          title: "Nhiệm vụ trong JD và luật cần dùng",
+          items: [
+            { t: "Xét duyệt hồ sơ", de: "schwierige Leistungsanträge nach dem SGB II bearbeiten, entscheiden, zahlbar machen", vi: "SGB II §§ 7–12 (ai được hưởng, thu nhập, tài sản), §§ 19–28 (các khoản nhu cầu), §§ 37–42a (đơn, thời hạn duyệt, chi trả). SGB X §§ 31 ff. (quyết định hành chính). Phần mềm tính trợ cấp của BA: ALLEGRO." },
+            { t: "Tư vấn khách", de: "Kund:innen umfassend beraten und betreuen", vi: "SGB I § 14 (tư vấn), § 15 (thông tin), § 16 (nhận đơn). Giải thích bằng ngôn ngữ đơn giản." },
+            { t: "Giải thích pháp lý", de: "Rechtsauskünfte zu Leistungen nach dem SGB II erteilen", vi: "Chỉ trong phạm vi SGB II. Khiếu nại: SGG § 84 (1 tháng), SGB II § 39 (không tạm dừng hiệu lực). Sửa quyết định: SGB X §§ 44, 45, 48, 50." },
+            { t: "Cơ quan trợ cấp khác", de: "Zusammenarbeit mit anderen Leistungsträger:innen", vi: "Các khoản ưu tiên (SGB II § 12a, § 5): Familienkasse (Kindergeld, Kinderzuschlag), Wohngeldstelle (WoGG), Agentur für Arbeit (ALG I, SGB III), Rentenversicherung, Unterhaltsvorschusskasse (UVG), BAföG-Amt. Hoàn trả giữa các cơ quan: SGB X §§ 102 ff." },
+            { t: "Thành phố", de: "kommunale Träger:innen", vi: "SGB II § 6, § 44b: thành phố chi trả tiền nhà và sưởi (KdU, § 22), Erstausstattung (§ 24 Abs. 3), Bildung und Teilhabe (§ 28)." },
+            { t: "Ngân hàng", de: "Banken", vi: "Nghĩa vụ cung cấp thông tin của bên thứ ba (SGB II § 60), tra cứu tài khoản (§ 93 Abs. 8 AO), thanh toán vào tài khoản (§ 42 SGB II). Luôn chú ý bảo mật dữ liệu (SGB I § 35)." },
+            { t: "Xử lý vi phạm", de: "Stelle für Ordnungswidrigkeiten", vi: "SGB II § 63 (vi phạm hành chính, ví dụ không báo thu nhập), áp dụng thủ tục của OWiG. Đối chiếu dữ liệu tự động: SGB II § 52." },
+            { t: "Chuyên viên Integration", de: "integrative Fachkräfte", vi: "Kooperationsplan (§ 15), quyết định hành chính khi không hợp tác (§ 15a), ưu tiên việc làm (§ 3a), cắt giảm trợ cấp (§§ 31–32), bảo đảm liên lạc được (§ 7b)." },
+          ],
+        },
+        {
+          title: "Luật khác nên biết sơ qua",
+          items: [
+            { t: "Người nước ngoài", de: "AufenthG, FreizügG/EU, § 7 Abs. 1 S. 2 SGB II", vi: "Quyết định ai bị loại trừ (3 tháng đầu, chỉ cư trú để tìm việc)." },
+            { t: "Bảo vệ dữ liệu", de: "DSGVO, §§ 67 ff. SGB X, § 35 SGB I", vi: "Không cung cấp thông tin khi chưa xác minh người hỏi." },
+            { t: "Cấp dưỡng", de: "§§ 1601 ff. BGB, § 33 SGB II", vi: "Quyền đòi cấp dưỡng của khách có thể chuyển sang Jobcenter." },
+            { t: "Lương công chức", de: "TV-L", vi: "§ 2 Abs. 4 (thử việc 6 tháng), § 3 Abs. 3 (không nhận quà), § 16 (xếp bậc lương)." },
+          ],
+        },
+        {
+          title: "Từ khoá nên dùng khi nói",
+          items: [
+            { t: "Giá trị", de: "Menschenwürde, Existenzminimum, Fördern und Fordern, Gemeinwohl", vi: "Trùng với phần giới thiệu “Wir über uns” trong JD." },
+            { t: "Cách làm việc", de: "rechtssicher, bürgernah, serviceorientiert, in einfacher Sprache erklären", vi: "Dùng khi nói về cách bạn sẽ làm việc." },
+            { t: "Thuật ngữ", de: "Bedarfsgemeinschaft, Hilfebedürftigkeit, Grundsicherungsgeld, Kooperationsplan, Vermittlungsvorrang", vi: "Dùng đúng thuật ngữ mới từ 2026 để cho thấy bạn đã cập nhật." },
+          ],
+        },
+        {
+          title: "Điều kiện làm việc",
+          items: [
+            { t: "Lương", de: "EGr. 9b TV-L (Beamte: A9 HmbBesG)", vi: "Bảng lương trên tdl-online.de. Có thể đề nghị tính kinh nghiệm để xếp bậc cao hơn." },
+            { t: "Hợp đồng", de: "unbefristet, Vollzeit oder Teilzeit, Start nach Absprache", vi: "Không thời hạn, bắt đầu theo thoả thuận." },
+            { t: "Phúc lợi", de: "Telearbeit, 30 Tage Urlaub, Altersversorgung, vermögenswirksame Leistungen, Zuschuss Deutschlandticket", vi: "Làm từ xa, 30 ngày phép, hưu trí bổ sung, hỗ trợ vé Deutschlandticket." },
+          ],
+        },
+        {
+          title: "Ngày tuyển chọn và giấy tờ",
+          items: [
+            { t: "Thời gian", de: "07.12.2026, 08:00–16:30, Hammerbrookstraße 75, 20097 Hamburg", vi: "Cả ngày. Mang đồ ăn và nước uống. Đi S-Bahn, không có chỗ đậu xe miễn phí." },
+            { t: "Hình thức", de: "praktische Aufgaben, kurze Gespräche, kleine Gruppenformate", vi: "Bài tập thực hành, các cuộc nói chuyện ngắn, hoạt động nhóm nhỏ. Có kết quả ngay sau ngày tuyển chọn." },
+            { t: "Giấy tờ", de: "tabellarischer Lebenslauf, Nachweise der Qualifikation, aktuelles Zeugnis (nicht älter als drei Jahre)", vi: "CV, bằng LL.B. và bảng điểm, Arbeitszeugnis gần đây (nên xin Zwischenzeugnis ở Comebuy)." },
+          ],
+        },
+      ],
+      questions: [],
+    },
+
     /* ---------------------------------------------------------- */
     vorstellung: {
       name: "Auswahltag: Mở đầu & làm quen",

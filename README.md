@@ -34,6 +34,8 @@ Toàn bộ dữ liệu nằm trong 2 file:
 | `js/data/rounds.js` | Các vòng tuyển dụng dùng chung và câu hỏi chung (HR, hành vi, vòng cuối, đàm phán lương…) |
 | `js/data/positions.js` | Danh sách vị trí. Mỗi vị trí thêm câu hỏi riêng cho vòng bài test, vòng chuyên môn hoặc bất kỳ vòng nào |
 | `js/data/jobcenter-hamburg.js` | Vị trí Sachbearbeiter:in Leistungsgewährung (Jobcenter team.arbeit.hamburg): các phần của Auswahltag và kiến thức SGB |
+| `js/data/klassisch-de.js` | Câu hỏi kinh điển bằng tiếng Đức (điểm mạnh, điểm yếu, 5 năm tới…) kèm câu trả lời mẫu |
+| `js/data/samples-de.js` | Câu trả lời mẫu theo văn nói, ghép theo nội dung câu hỏi |
 | `js/data/personal.js` | Câu hỏi cá nhân dựa trên CV, tự động thêm vào mọi vị trí. **Chứa thông tin cá nhân**: giữ repo riêng tư hoặc xoá file này trước khi công khai |
 
 Ba vị trí có sẵn (Lập trình viên, Digital Marketing, Nhân viên kinh doanh) là **ví dụ**. Cuối file `positions.js` có mẫu để sao chép khi thêm vị trí mới.
@@ -44,7 +46,7 @@ Mỗi câu hỏi có dạng:
 { q: "Câu hỏi", why: "Người phỏng vấn muốn biết gì", hint: "Gợi ý trả lời", time: 120 }
 ```
 
-Chỉ `q` là bắt buộc. `time` là số giây nên trả lời (mặc định 120). Thêm `vi: "bản dịch"` khi câu hỏi viết bằng ngoại ngữ.
+Chỉ `q` là bắt buộc. Thêm `sample: "…"` để có câu trả lời mẫu theo văn nói. `time` là số giây nên trả lời (mặc định 120). Thêm `vi: "bản dịch"` khi câu hỏi viết bằng ngoại ngữ.
 
 Một vòng cũng có thể có `notes` (ghi chú kiến thức, hiển thị phía trên câu hỏi):
 
